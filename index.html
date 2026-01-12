@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<title>Game Edukasi Bencana Alam</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Poppins,Arial;
+ height:100vh;
+ overflow:hidden;
+ padding-top:55px;
+}
+
+/* NAVBAR */
+nav{
+ position:fixed;
+ top:0;left:0;
+ width:100%;
+ background:#222;
+ padding:12px 20px;
+ color:white;
+ font-weight:bold;
+ z-index:9999;
+}
+
+/* BACK BUTTON */
+#backBtn{
+ position:fixed;
+ top:65px;
+ left:20px;
+ padding:10px 18px;
+ border:none;
+ border-radius:25px;
+ background:#ff8c00;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ display:none;
+ z-index:9999;
+}
+
+/* BACKGROUND */
+#bg{
+ position:fixed;
+ inset:0;
+ background-size:cover;
+ background-position:center;
+ animation:zoomBg 15s infinite alternate;
+ z-index:-1;
+}
+@keyframes zoomBg{
+ from{transform:scale(1)}
+ to{transform:scale(1.1)}
+}
+
+/* GLASS BOX */
+.box{
+ background:rgba(255,255,255,.18);
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+ border-radius:28px;
+ padding:35px;
+ width:420px;
+ box-shadow:0 20px 45px rgba(0,0,0,.45);
+ animation:fade .6s;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* CENTER */
+.center{
+ height:calc(100vh - 55px);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+ text-align:center;
+}
+
+/* TEXT */
+h2,p{
+ color:white;
+ text-shadow:0 4px 12px rgba(0,0,0,.7);
+}
+
+/* BUTTON */
+.btn{
+ width:100%;
+ padding:16px;
+ margin:14px 0;
+ border:none;
+ border-radius:40px;
+ font-size:18px;
+ font-weight:600;
+ cursor:pointer;
+ color:white;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:10px;
+ transition:.3s;
+}
+.btn:hover{
+ transform:translateY(-3px) scale(1.03);
+ box-shadow:0 15px 30px rgba(0,0,0,.4);
+}
+.btn.blue{background:linear-gradient(135deg,#1a73e8,#4facfe)}
+.btn.orange{background:linear-gradient(135deg,#ff8c00,#ffb347)}
+
+/* QUIZ */
+.game-content{display:flex}
+.character{width:200px}
+.character img{width:100%;animation:float 3s infinite}
+@keyframes float{
+ 0%{transform:translateY(0)}
+ 50%{transform:translateY(-10px)}
+ 100%{transform:translateY(0)}
+}
+.quiz{margin-left:20px;width:100%}
+.answer{
+ background:#00b4d8;
+ color:white;
+ padding:12px;
+ border-radius:30px;
+ margin:8px 0;
+ cursor:pointer;
+}
+.correct{background:#2ecc71!important}
+.wrong{background:#e74c3c!important}
+
+/* LABIRIN */
+canvas{
+ background:#fff;
+ border-radius:15px;
+ box-shadow:0 10px 25px rgba(0,0,0,.4);
+}
+</style>
+</head>
+
+<body>
+
+<nav>🎮 Game Edukasi Bencana Alam</nav>
+<button id="backBtn" onclick="backToMenu()">⬅ Kembali</button>
+
+<div id="bg"></div>
+<audio id="benar" src="benar.mp3"></audio>
+<audio id="salah" src="salah.mp3"></audio>
+
+<!-- START -->
+<div class="center" id="startScreen">
+  <div class="box">
+    <h2>🎮 Game Edukasi Bencana Alam</h2>
+    <button class="btn blue" onclick="showMenu()">▶ Mulai</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="center" id="menu" style="display:none">
+  <div class="box">
+    <h2>📚 Pilih Menu</h2>
+    <button class="btn blue" onclick="startQuiz()">🧠 Quiz Bencana Alam</button>
+    <button class="btn orange" onclick="startMaze()">🧯 Labirin Pemadam</button>
+    <button class="btn blue" onclick="showMateri()">📖 Materi</button>
+    <button class="btn orange" onclick="showDeveloper()">👨‍💻 Developer</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="box" id="quizBox" style="display:none;width:900px;margin:auto;margin-top:40px">
+<h2>Quiz Bencana Alam</h2>
+<div class="game-content">
+<div class="character"><img src="orang.png"></div>
+<div class="quiz">
+<div id="bubble">Yuk jawab 😊</div>
+<div id="question"></div>
+<div id="answers"></div>
+</div>
+</div>
+</div>
+
+<!-- LABIRIN -->
+<div class="box" id="mazeBox" style="display:none;width:700px;margin:auto;margin-top:40px;text-align:center">
+<h2>🧯 Padamkan Api</h2>
+<p>Gunakan tombol panah ⬆⬇⬅➡</p>
+<canvas id="maze" width="560" height="350"></canvas>
+</div>
+
+<!-- MATERI -->
+<!-- ===== MATERI ===== -->
+<div class="box center" id="materiBox" style="display:none;width:700px">
+  <h2>📖 Materi Bencana Alam</h2>
+  <p>
+    Bencana alam dapat terjadi kapan saja dan di mana saja tanpa dapat diprediksi secara pasti.
+    Oleh karena itu, pemahaman tentang jenis-jenis bencana, dampak yang ditimbulkan, serta cara
+    penanggulangannya sangat penting bagi masyarakat.
+    <br><br>
+    Beberapa contoh bencana alam antara lain gempa bumi, tsunami, banjir, dan kebakaran.
+    Setiap bencana memiliki karakteristik dan risiko yang berbeda-beda.
+    Dengan pengetahuan yang cukup, masyarakat dapat lebih siap dalam menghadapi bencana
+    serta mampu mengambil tindakan yang tepat untuk menyelamatkan diri.
+    <br><br>
+    Kesiapsiagaan dan edukasi bencana bertujuan untuk meminimalkan korban jiwa dan kerugian
+    harta benda. Oleh karena itu, mari kita tingkatkan kesadaran dan kesiapan dalam menghadapi
+    bencana alam demi keselamatan bersama.
+  </p>
+</div>
+
+
+<!-- DEVELOPER -->
+<div class="box center" id="devBox" style="display:none;width:700px">
+<h2>👨‍💻 Developer</h2>
+<p>Nama Developer<br>email@example.com</p>
+</div>
+
+<script>
+const bg=document.getElementById("bg");
+bg.style.backgroundImage="url('bg-gempa.jpg')";
+
+/* NAV */
+function showMenu(){
+ startScreen.style.display="none";
+ menu.style.display="flex";
+}
+function backToMenu(){
+ quizBox.style.display=mazeBox.style.display=materiBox.style.display=devBox.style.display="none";
+ menu.style.display="flex";
+ backBtn.style.display="none";
+ bg.style.backgroundImage="url('bg-gempa.jpg')";
+}
+function showMateri(){menu.style.display="none";materiBox.style.display="block";backBtn.style.display="block";}
+function showDeveloper(){menu.style.display="none";devBox.style.display="block";backBtn.style.display="block";}
+
+/* ===== QUIZ (ASLI TIDAK DIRUSAK) ===== */
+const quiz=[
+{q:"Apa yang harus dilakukan saat gempa?",bg:"bg-gempa.jpg",a:[["Berlindung di bawah meja",1],["Lari ke lift",0],["Dekat kaca",0]]},
+{q:"Tanda tsunami adalah?",bg:"bg-tsunami.jpg",a:[["Air laut surut",1],["Angin kencang",0],["Hujan deras",0]]}
+];
+let qi=0,skor=0;
+
+function startQuiz(){
+ menu.style.display="none";
+ quizBox.style.display="block";
+ backBtn.style.display="block";
+ qi=0;skor=0;
+ loadQuiz();
+}
+function loadQuiz(){
+ bg.style.backgroundImage=`url('${quiz[qi].bg}')`;
+ question.innerHTML="<h3>"+quiz[qi].q+"</h3>";
+ answers.innerHTML="";
+ quiz[qi].a.forEach(j=>{
+  const d=document.createElement("div");
+  d.className="answer";
+  d.textContent=j[0];
+  d.onclick=()=>{
+   if(j[1]){skor++;d.classList.add("correct");benar.play();}
+   else{d.classList.add("wrong");salah.play();}
+   setTimeout(()=>{qi++;qi<quiz.length?loadQuiz():finishQuiz();},700);
+  };
+  answers.appendChild(d);
+ });
+}
+function finishQuiz(){
+ question.innerHTML=`<h2>Nilai Kamu: ${Math.round(skor/quiz.length*100)}</h2>`;
+ answers.innerHTML="";
+}
+
+/* ===== LABIRIN (COLLISION AMAN) ===== */
+const cvs=document.getElementById("maze");
+const ctx=cvs.getContext("2d");
+const tile=35;
+const map=[
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
+[1,0,1,0,1,0,1,1,1,0,1,0,1,1,0,1],
+[1,0,1,0,0,0,0,0,1,0,0,0,0,1,0,1],
+[1,0,1,1,1,1,1,0,1,1,1,1,0,1,0,1],
+[1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1],
+[1,1,1,1,1,0,1,1,1,1,0,1,1,1,0,1],
+[1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1],
+[1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,1],
+[1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+let p={x:1,y:1},f={x:14,y:9};
+
+function startMaze(){
+ menu.style.display="none";
+ mazeBox.style.display="block";
+ backBtn.style.display="block";
+ bg.style.backgroundImage="url('bg-kebakaran.jpg')";
+ p={x:1,y:1};
+ drawMaze();
+}
+function drawMaze(){
+ ctx.clearRect(0,0,cvs.width,cvs.height);
+ for(let y=0;y<map.length;y++)
+  for(let x=0;x<map[y].length;x++)
+   if(map[y][x]) ctx.fillRect(x*tile,y*tile,tile,tile);
+ ctx.font="28px Arial";
+ ctx.fillText("🧯",p.x*tile+5,p.y*tile+28);
+ ctx.fillText("🔥",f.x*tile+5,f.y*tile+28);
+}
+function move(dx,dy){
+ if(map[p.y+dy][p.x+dx]==0){p.x+=dx;p.y+=dy;}
+ if(p.x==f.x && p.y==f.y){
+  alert("API BERHASIL DIPADAMKAN!");
+  backToMenu();
+ }
+ drawMaze();
+}
+document.addEventListener("keydown",e=>{
+ if(mazeBox.style.display=="block"){
+  if(e.key=="ArrowUp")move(0,-1);
+  if(e.key=="ArrowDown")move(0,1);
+  if(e.key=="ArrowLeft")move(-1,0);
+  if(e.key=="ArrowRight")move(1,0);
+ }
+});
+</script>
+
+</body>
+</html>
